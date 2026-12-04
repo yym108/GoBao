@@ -1,6 +1,6 @@
 # GoBao
 
-GoBao 是一个面向 PC 端的精品电子商品演示商城，采用 Go 微服务 + React 双前端的组合架构。
+GoBao 是一个面向 PC 端的精品电子商品演示商城，采用 Go 微服务 + React 双前端的 Monorepo（单仓多模块）架构，所有后端微服务、双前端、公共库、契约定义与部署编排均统一维护在本仓库中。
 
 当前已包含两套前端：
 
@@ -22,29 +22,30 @@ GoBao 是一个面向 PC 端的精品电子商品演示商城，采用 Go 微服
 - MySQL / Redis / NATS 持久化
 - 开发联调态 / 生产展示态一键切换
 
-## 仓库体系
+## 项目结构
 
-当前 GitHub 仓库已经拆分为以下结构：
+本项目采用单仓多模块（Go Workspace + 多前端目录）组织方式，各目录职责如下：
 
-- `GoBao`：综合部署主仓，保存稳定源码副本、部署脚本与集成文档
-- `GoBao-legacy`：旧单仓历史版本，只保留历史，不再作为主开发入口
-- `gobao-web`：前端精品电子商城
-- `gobao-admin-web`：后台管理前端
-- `gobao-gateway`：统一 HTTP 入口与购物车聚合层
-- `gobao-user`：用户、认证、资料能力
-- `gobao-admin`：后台账号、后台认证与超级管理员能力
-- `gobao-product`：商品组、商品版本、类目、库存、媒体
-- `gobao-order`：订单与结算链路
-- `gobao-payment`：支付 mock 与支付状态流转
-- `gobao-proto`：gRPC 契约与生成代码
-- `gobao-pkg`：公共基础库
-- `gobao-deploy`：Docker Compose、SQL 初始化、监控与联调脚本
+```text
+GoBao/
+├── gobao-web/         # 用户端精品电子商城前端
+├── gobao-admin-web/   # 后台管理控制台前端
+├── gobao-gateway/     # 统一 HTTP 入口与购物车聚合层
+├── gobao-user/        # 用户、认证与资料服务
+├── gobao-admin/       # 后台账号、后台认证与超级管理员服务
+├── gobao-product/     # 商品组、商品版本、类目、库存与媒体服务
+├── gobao-order/       # 订单与结算链路服务
+├── gobao-payment/     # 支付 mock 与支付状态流转服务
+├── gobao-proto/       # gRPC 契约与生成代码
+├── gobao-pkg/         # 公共基础库
+├── gobao-deploy/      # Docker Compose、SQL 初始化、监控与联调脚本
+├── scripts/           # 环境初始化、一键部署、模式切换与清理脚本
+├── docs/              # 部署运维文档与 API 文档
+├── go.work            # Go Workspace 配置
+└── Makefile           # 构建、测试、代码检查与部署快捷命令
+```
 
-## 仓库职责
-
-- 日常业务开发：优先进入对应模块仓
-- 集成联调与一键部署：进入当前 `GoBao` 主仓
-- 历史追溯：查看 `GoBao-legacy`
+所有 Go 服务均通过根目录 `go.work` 及本地相对路径 `replace` 引用 `gobao-pkg` 与 `gobao-proto`，clone 本仓库后即可直接进行本地开发、单测与一键容器化部署，无需额外拉取任何外部子仓库。
 
 ## 一键部署
 
@@ -55,7 +56,7 @@ bash scripts/bootstrap.sh
 bash scripts/deploy.sh
 ```
 
-主仓保留部署所需的全部源码副本与配置文件，clone 后无需再额外拉取子仓库。
+本仓库已包含全部源码与部署配置文件，clone 后即可直接运行，无需再额外拉取其他仓库。
 
 `bootstrap.sh` 会检查 Docker / Docker Compose，并生成默认 `.env`。
 
@@ -138,7 +139,7 @@ docker compose -f gobao-deploy/docker-compose.yml down -v
 - 环境变量说明：`docs/deploy/env-reference.md`
 - 持久化与备份：`docs/deploy/persistence-and-backup.md`
 - Prometheus 说明：`docs/deploy/prometheus.md`
-- 模块独立部署：`docs/deploy/module-deploy.md`
+- 模块独立运行：`docs/deploy/module-deploy.md`
 - 常见问题：`docs/deploy/troubleshooting.md`
 - 前端接口文档：`docs/api/frontend-api.md`
 - 内部接口文档：`docs/api/internal-api.md`
